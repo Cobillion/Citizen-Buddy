@@ -1,0 +1,23 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://media.starcitizen.tools https://assets.uexcorp.space https://cdn.uexcorp.space https://api.fleetyards.net https://storage.fltyrd.net; connect-src 'self'; object-src 'none'; base-uri 'none'"><title>Citizen Buddy</title><link rel="stylesheet" href="style.css"></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<!-- Linienzeichnung: Helligkeit in den Alphakanal, dann Kanten = aufgeweitet minus Original -->
+<filter id="lines-ship" x="-2%" y="-2%" width="104%" height="104%" color-interpolation-filters="sRGB">
+ <feColorMatrix in="SourceGraphic" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  .3 .5 .2 0 0" result="lum"/><feComposite in="lum" in2="SourceAlpha" operator="in" result="body"/>
+ <feMorphology in="body" operator="dilate" radius="1" result="wide"/><feComposite in="wide" in2="body" operator="arithmetic" k2="1" k3="-1" result="edge"/>
+ <feColorMatrix in="edge" values="0 0 0 0 .45  0 0 0 0 .87  0 0 0 0 1  0 0 0 9 -.2" result="line"/>
+ <feColorMatrix in="SourceGraphic" values="0 0 0 0 .2  0 0 0 0 .62  0 0 0 0 .8  0 0 0 .13 0" result="fill"/>
+ <feGaussianBlur in="line" stdDeviation="1.6" result="glow"/><feComponentTransfer in="glow" result="soft"><feFuncA type="linear" slope=".55"/></feComponentTransfer>
+ <feMerge><feMergeNode in="fill"/><feMergeNode in="soft"/><feMergeNode in="line"/></feMerge></filter>
+</defs></svg>
+<header id="top">
+  <a href="#home" class="brand" aria-label="Citizen Buddy Start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.500 21 6.700v10.600L12 22.500 3 17.300V6.700z"/><path class="fill" d="m12 5.500 1.600 4.900 4.900 1.600-4.900 1.600L12 18.500l-1.600-4.900L5.500 12l4.900-1.600z"/></svg><b>CITIZEN</b><span>BUDDY</span></a>
+  <div class="spacer"></div>
+  <button id="command" class="chipbtn" title="Befehle / Windows-Diktat (Strg+K)"><svg viewBox="0 0 24 24"><path d="m5 6 6 6-6 6M13 18h7"/></svg><span>Befehl</span></button>
+  <button id="update" class="chipbtn" title="Spieldaten aktualisieren"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.500-3.500L3 10m0-6v6h6M4 13a8 8 0 0 0 14.500 3.500L21 14m0 6v-6h-6"/></svg><span>Aktualisieren</span></button>
+  <select id="language" aria-label="Sprache / Language"><option value="de">DE</option><option value="en">EN</option></select>
+  <a id="settings-link" class="chipbtn" href="#settings" title="Einstellungen" aria-label="Einstellungen"><svg viewBox="0 0 24 24"><path d="M3 6h9m4 0h5M3 12h3m4 0h11M3 18h11m4 0h3"/><circle cx="14" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="16" cy="18" r="2"/></svg></a>
+</header>
+<nav id="nav"></nav>
+<main id="main" tabindex="-1"><div class="loading">Daten werden geladen … / Loading data …<br><small>Der erste Start dauert etwas länger. / The first start takes a little longer.</small></div></main>
+<footer><i class="dot"></i><span id="sync-status" role="status">Lädt …</span><span id="version"></span></footer>
+<dialog id="modal"><div id="modal-body"></div></dialog><div id="toast" role="status"></div><script src="core.js"></script><script src="tones.js"></script><script src="icons.js"></script><script src="field-guide.js"></script><script src="fabricator.js"></script><script src="image-index.js"></script><script src="media.js"></script><script src="facets.js"></script><script src="simulator.js"></script><script src="loadout.js"></script><script src="app.js"></script><script src="language.js"></script></body></html>

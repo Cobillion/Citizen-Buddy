@@ -1,0 +1,26 @@
+# Änderungen
+
+## 0.5.0 (24.12.2026)
+
+- Daten für Star Citizen 5.0. Solange das Star Citizen Wiki eine ältere Spielversion hat, kommen sie aus einer Ausweichquelle.
+- Eigene Farbe je Seite, Kategorie und Werteart.
+- Die App lädt die Spieldaten beim ersten Start selbst, sie werden nicht mitgeliefert.
+
+## 0.4.0 (22.12.2026)
+
+- Neue Oberfläche für Hoch- und Querformat, Fenster ab 360 x 300 Pixel.
+- Items filtern und nach Werten wie DPS sortieren.
+- Test-Fabrikator mit einstellbarer Ressourcenqualität.
+- Schiffe als Linienzeichnung mit zwei Ansichten und Maßen.
+- Behoben: Die Details der meisten Schiffe ließen sich nicht öffnen.
+- Eine beschädigte Profildatei wird aufgehoben statt überschrieben.
+
+## 0.3.0
+
+- Suchfenster je Einbauplatz mit direktem Wertevergleich.
+- Türme, Gimbals und Raketenracks mit eigenen Waffenplätzen.
+- Oberfläche auf Deutsch und Englisch, Itembilder.
+
+## 0.2.0
+
+- Mining und Verkauf, Fabrikator, Missionsitem-Finder und vollständige FPS-Ausrüstung.

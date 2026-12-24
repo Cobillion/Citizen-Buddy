@@ -1,0 +1,18 @@
+{
+  "name": "citizen-buddy",
+  "version": "0.5.0",
+  "description": "Citizen Buddy – Star Citizen companion for Windows",
+  "private": true,
+  "main": "main.cjs",
+  "author": "Citizen Buddy contributors",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron ."
+  },
+  "dependencies": {
+    "tar-stream": "^3.3.0"
+  },
+  "devDependencies": {
+    "electron": "39.8.10"
+  }
+}
