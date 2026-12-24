@@ -12,4 +12,4 @@ Unpack the whole ZIP and start `Citizen Buddy.exe`. The first start downloads th
 
 **Deutsch:** ZIP vollständig entpacken und `Citizen Buddy.exe` starten. Der erste Start lädt die Spieldaten und braucht Internet. Die App ist nicht signiert, deshalb kann Windows warnen.
 
-https://github.com/cobillion/citizen-buddy/releases/new
+
