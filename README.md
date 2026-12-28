@@ -12,6 +12,7 @@ Citizen Buddy is a companion app for Star Citizen on Windows. Plan ship loadouts
 - **Item catalog:** more than 16,000 items with stats, filters and known stores. FPS gear has its own page.
 - **Station finder:** set your rough location and the services you need. Matching places are sorted by distance.
 - **Fabricator:** crafting recipes with materials and unlock missions. In the test fabricator you set the resource quality and see the resulting stats.
+- **Material list:** add recipes or results from the test fabricator. The list adds up what you need, subtracts what you have and suggests the best places to mine, with as few stops as possible.
 - **Mining and selling:** compare selling raw ore with refining it.
 - **Mission items:** notes on where to find items for Wikelo and other missions.
 - **Hangar and shopping list:** save loadouts, favourites and quantities, with backup as a file.
@@ -21,6 +22,10 @@ Citizen Buddy is a companion app for Star Citizen on Windows. Plan ship loadouts
 | ![Ship configurator with outline drawing](docs/images/ship-en.png) | ![Item catalog with ship weapons](docs/images/items-en.png) |
 | **Test fabricator** | **Station finder** |
 | ![Test fabricator with quality sliders](docs/images/simulator-en.png) | ![Station finder with refineries near Hurston](docs/images/stations-en.png) |
+
+The material list with the best places for everything on it:
+
+![Material list with builds and best mining places](docs/images/materials-en.png)
 
 The window also fits narrow portrait screens, from 360 pixels wide:
 
@@ -35,7 +40,7 @@ The app is available in German and English. Mining, mission items and parts of o
 
 ## Getting started
 
-1. Download `Citizen-Buddy-0.5.0.zip` from Releases and unpack all of it.
+1. Download the latest `Citizen-Buddy` ZIP from [Releases](https://github.com/Cobillion/Citizen-Buddy/releases/latest) and unpack all of it.
 2. Start `Citizen Buddy.exe`. The app is not signed, so Windows may show a warning about an unknown publisher.
 3. Wait while the first start downloads the game data (see [Data](#data)). After that the app also works offline, without images.
 

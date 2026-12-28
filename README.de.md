@@ -12,6 +12,7 @@ Citizen Buddy ist eine Begleit-App für Star Citizen unter Windows. Du planst Sc
 - **Item-Katalog:** mehr als 16.000 Items mit Werten, Filtern und bekannten Kaufstellen. FPS-Ausrüstung hat eine eigene Seite.
 - **Stationsfinder:** ungefähren Standort und gewünschte Dienstleistungen wählen. Passende Orte sind nach Entfernung sortiert.
 - **Fabrikator:** Rezepte mit Materialien und Freischaltmissionen. Im Test-Fabrikator stellst du die Ressourcenqualität ein und siehst die Werte, die dabei herauskommen.
+- **Materialliste:** Rezepte oder Ergebnisse aus dem Test-Fabrikator hinzufügen. Die Liste zählt den Bedarf zusammen, zieht deinen Vorrat ab und schlägt die besten Abbauorte mit möglichst wenigen Stopps vor.
 - **Mining und Verkauf:** vergleicht den Verkauf von Roherz mit dem Raffinieren.
 - **Missionsitems:** Fundhinweise für Wikelo und andere Missionen.
 - **Hangar und Einkaufsliste:** Loadouts, Favoriten und Mengen speichern, mit Sicherung als Datei.
@@ -21,6 +22,10 @@ Citizen Buddy ist eine Begleit-App für Star Citizen unter Windows. Du planst Sc
 | ![Schiffskonfigurator mit Linienzeichnung](docs/images/ship-en.png) | ![Item-Katalog mit Schiffswaffen](docs/images/items-en.png) |
 | **Test-Fabrikator** | **Stationsfinder** |
 | ![Test-Fabrikator mit Reglern für die Qualität](docs/images/simulator-en.png) | ![Stationsfinder mit Raffinerien bei Hurston](docs/images/stations-en.png) |
+
+Die Materialliste mit den besten Orten für alles, was darauf steht:
+
+![Materialliste mit Bauvorhaben und besten Abbauorten](docs/images/materials-en.png)
 
 Das Fenster passt auch auf schmale Bildschirme im Hochformat, ab 360 Pixel Breite:
 
@@ -35,7 +40,7 @@ Die App gibt es auf Deutsch und Englisch, die Bilder zeigen die englische Oberfl
 
 ## Erste Schritte
 
-1. Lade `Citizen-Buddy-0.5.0.zip` unter Releases herunter und entpacke alles.
+1. Lade die neueste `Citizen-Buddy`-ZIP unter [Releases](https://github.com/Cobillion/Citizen-Buddy/releases/latest) herunter und entpacke alles.
 2. Starte `Citizen Buddy.exe`. Die App ist nicht signiert, deshalb kann Windows vor einem unbekannten Herausgeber warnen.
 3. Warte, bis der erste Start die Spieldaten geladen hat (siehe [Daten](#daten)). Danach läuft die App auch offline, dann ohne Bilder.
 

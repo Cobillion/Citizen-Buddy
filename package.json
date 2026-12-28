@@ -1,6 +1,6 @@
 {
   "name": "citizen-buddy",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Citizen Buddy – Star Citizen companion for Windows",
   "private": true,
   "main": "main.cjs",

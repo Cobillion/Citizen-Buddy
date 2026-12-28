@@ -56,7 +56,10 @@ function normalizeCrafting(raw){
  const recipes=raw.blueprints.filter(b=>b.Kind==='creation'&&b.Output?.Name&&b.UUID).map(b=>({id:b.UUID,name:b.Output.Name,item:b.Output.UUID,category:categoryFor({type:b.Output.Type,subType:b.Output.Subtype})||'Weitere Rezepte',default:!!b.Availability?.Default,pools:(b.Availability?.RewardPools||[]).map(p=>p.Key),contracts:by.get(b.UUID)||[],tiers:(b.Tiers||[]).map(t=>({index:t.TierIndex,seconds:t.CraftTimeSeconds,requirements:t.Requirements})),dismantle:b.Dismantle||null}));
  return {revision:raw.revision,recipes,contracts,resources:normalizeResources(raw.resources||[],raw.resourceLocations||[])};
 }
-function resourceBase(name){return norm(String(name||'').replace(/\s*\((?:Raw|Ore)\)\s*$/i,'')).replace('quantainium','quantanium');}
+// Schreibweisen der Quellen: Iron (Ore), Raw Ouratite, Hephaestanite (R)
+function resourceBase(name){return norm(String(name||'').replace(/^Raw\s+/i,'').replace(/\s*\((?:Raw|Ore|R)\)\s*$/i,'')).replace('quantainium','quantanium');}
+// Mittlerer Anteil eines Materials am Gestein. Ohne Prozentangaben (Pflanzen, Fundstücke) zählt das ganze Vorkommen.
+function materialContent(parts){const known=parts.filter(p=>Number.isFinite(p.MinPercentage)&&Number.isFinite(p.MaxPercentage));return known.length?Math.min(1,known.reduce((n,p)=>n+(p.MinPercentage+p.MaxPercentage)/200*(p.Probability??1),0)):1;}
 function normalizeResources(resources,providers){
  const rm=new Map(resources.map(r=>[r.UUID,r])),materials=new Map(),add=(id,name)=>{if(!name||name.startsWith('<='))return;const key=resourceBase(name);if(!materials.has(key))materials.set(key,{key,name,sites:[]});};
  for(const r of resources)for(const part of [...(r.Composition?.Parts||[]),...(r.Parts||[])])add(part.ResourceTypeUUID||part.UUID,part.Name);
@@ -65,12 +68,12 @@ function normalizeResources(resources,providers){
   for(const deposit of group.Deposits||[]){const r=rm.get(deposit.ResourceUUID);if(!r||r.Kind==='salvageable')continue;
    let parts=r.Composition?.Parts||r.Parts||[];
    if(deposit.ResourceTypeUuids?.length)parts=parts.filter(p=>deposit.ResourceTypeUuids.includes(p.ResourceTypeUUID)||p.ResourceTypes?.some(t=>deposit.ResourceTypeUuids.includes(t.ResourceTypeUUID)));
-   const names=new Set(parts.map(p=>p.Name).filter(Boolean));for(const name of names){const key=resourceBase(name);if(!materials.has(key))continue;shares.set(key,(shares.get(key)||0)+(Number(deposit.RelativeProbability)||0));}
+   const names=new Set(parts.map(p=>p.Name).filter(Boolean));for(const name of names){const key=resourceBase(name);if(!materials.has(key))continue;const p=Number(deposit.RelativeProbability)||0,e=shares.get(key)||{weight:0,content:0};e.weight+=p;e.content+=p*materialContent(parts.filter(x=>x.Name&&resourceBase(x.Name)===key));shares.set(key,e);}
   }
   const method=group.GroupName.includes('SpaceShip')?'Schiff':group.GroupName.includes('GroundVehicle')?'Bodenfahrzeug / ROC':group.GroupName.includes('FPS')?'Hand-Mining':'Sammeln / Vorkommen';
-  for(const [key,weight] of shares)if(weight>0)for(const l of provider.Locations||[]){if(!l.Name||l.MatchStrategy==='none')continue;const sites=materials.get(key).sites;const row={name:l.Name,system:l.System||'',method,weight,group:group.GroupName};const prev=sites.find(s=>s.name===row.name&&s.system===row.system&&s.group===row.group);if(prev)prev.weight=Math.max(prev.weight,weight);else sites.push(row);}
+  for(const [key,{weight,content}] of shares)if(weight>0)for(const l of provider.Locations||[]){if(!l.Name||l.MatchStrategy==='none')continue;const sites=materials.get(key).sites;const row={name:l.Name,system:l.System||'',method,weight,content:Math.round(content*1e5)/1e5,group:group.GroupName};const prev=sites.find(s=>s.name===row.name&&s.system===row.system&&s.group===row.group);if(prev){prev.weight=Math.max(prev.weight,weight);prev.content=Math.max(prev.content,row.content);}else sites.push(row);}
  }
- return [...materials.values()].map(m=>({...m,sites:m.sites.sort((a,b)=>b.weight-a.weight||a.name.localeCompare(b.name))}));
+ return [...materials.values()].map(m=>({...m,sites:m.sites.sort((a,b)=>b.content-a.content||b.weight-a.weight||a.name.localeCompare(b.name))}));
 }
 function recipeMaterials(node,multiplier=1,choices={},path='r'){
  if(!Number.isInteger(multiplier)||multiplier<1||multiplier>999)throw Error('Ungültige Herstellmenge');
@@ -95,8 +98,10 @@ function normalizeMining(raw){
   const key=row.id_commodity+':'+row.id_terminal,prev=by.get(key);if(prev&&prev.updated>row.date_modified)continue;
   by.set(key,{id:key,commodity:row.id_commodity,terminalId:t.id,terminal:t.fullname||t.name,location:t.space_station_name||t.city_name||t.outpost_name||t.displayname||t.name,system:t.star_system_name||'',region:[t.planet_name,t.moon_name].filter(Boolean).join(' · '),price:row.price_sell,updated:row.date_modified,demand:Number.isFinite(row.scu_sell)?row.scu_sell:null,containerSizes:row.container_sizes||'',locationId:t.id_space_station?'station:'+t.id_space_station:t.id_city?'city:'+t.id_city:t.id_outpost?'outpost:'+t.id_outpost:null});
  }
+ // Händler, bei denen der Spieler das Material kaufen kann
+ const sellers=(raw.commodityPrices||[]).filter(r=>r.price_buy>0&&ids.has(r.id_commodity)&&tm.has(r.id_terminal)&&tm.get(r.id_terminal).is_available_live!==0).map(r=>{const t=tm.get(r.id_terminal);return {commodity:r.id_commodity,terminal:t.fullname||t.name,system:t.star_system_name||'',price:r.price_buy,quality:r.quality??null,updated:r.date_modified};});
  const yields=(raw.refineryYields||[]).filter(r=>ids.has(r.id_commodity)&&Number.isFinite(r.value)&&tm.get(r.id_terminal)?.is_available_live!==0).map(r=>({commodity:r.id_commodity,bonus:r.value,station:r.space_station_name||r.terminal_name,system:r.star_system_name,locationId:r.id_space_station?'station:'+r.id_space_station:null,updated:r.date_modified}));
- return {fetched:raw.miningFetched||new Date().toISOString(),commodities,buyers:[...by.values()],yields,methods:(raw.refineryMethods||[]).map(m=>({name:m.name,yield:m.rating_yield,cost:m.rating_cost,speed:m.rating_speed}))};
+ return {fetched:raw.miningFetched||new Date().toISOString(),commodities,buyers:[...by.values()],sellers,yields,methods:(raw.refineryMethods||[]).map(m=>({name:m.name,yield:m.rating_yield,cost:m.rating_cost,speed:m.rating_speed}))};
 }
 function refinedFor(ore,commodities){
  if(!ore?.refinable)return null;
@@ -149,7 +154,7 @@ function enrichFixedMounts(ships,im){
  }
 }
 // Vergleichswerte. Angaben aus dem Spieltext gehen vor, sonst zählen die technischen Daten.
-const format=2;
+const format=3;
 function itemStats(i,s){
  const D=s.DescriptionData||{},W=s.Weapon,d=W?.Damage,personal=i.type==='WeaponPersonal',o={},set=(k,v)=>{if(Number.isFinite(v))o[k]=v;};
  if(personal&&d?.Burst>0&&W.Capacity>1)o.dps=d.Burst; // Bei einem einzigen Schuss wäre DPS eine reine Rechengröße.
@@ -193,6 +198,8 @@ function normalize(raw,old=null){
 function distance(a,b){if(!a?.position||!b?.position||norm(a.system)!==norm(b.system))return null;const p=a.position,q=b.position;if(![p.x,p.y,p.z,q.x,q.y,q.z].every(Number.isFinite))return null;return Math.hypot(p.x-q.x,p.y-q.y,p.z-q.z)/1000;}
 function nearest(origin,locations,filters=[]){return locations.filter(l=>l.available&&filters.every(s=>l.services.includes(s))&&(!origin||norm(l.system)===norm(origin.system))).map(l=>({...l,distance:distance(origin,l)})).sort((a,b)=>(a.distance??Infinity)-(b.distance??Infinity)||a.name.localeCompare(b.name));}
 function stats(ship,loadout,items){const im=new Map(items.map(i=>[i.id,i]));let dps=0,shield=0,power=0,unknown=0;for(const p of ship.slots){const i=im.get(loadout[p.id]||p.installed);if(!i){unknown++;continue;}dps+=Number(i.stats.dps)||0;shield+=Number(i.stats.shield)||0;power+=Number(i.stats.power)||0;}return {dps,shield,power,unknown};}
-function validateBackup(b){if(!b||b.schema!==1||!Array.isArray(b.loadouts)||!Array.isArray(b.shopping)||!Array.isArray(b.favorites)||!Array.isArray(b.observations))throw Error('Keine gültige Citizen-Buddy-Sicherung.');if(JSON.stringify(b).length>5000000)throw Error('Sicherung zu groß.');if(b.loadouts.some(x=>typeof x.ship!=='string'||typeof x.name!=='string'||!x.slots||typeof x.slots!=='object')||b.shopping.some(x=>typeof x.id!=='string'||!Number.isInteger(x.qty)||x.qty<1||x.qty>999)||b.favorites.some(x=>typeof x!=='string')||b.observations.some(x=>typeof x.item!=='string'||typeof x.location!=='string'||!Number.isInteger(x.attempts)||!Number.isInteger(x.hits)||x.attempts<1||x.hits<0||x.hits>x.attempts))throw Error('Sicherung enthält ungültige Einträge.');return b;}
+function validateBackup(b){if(!b||b.schema!==1||!Array.isArray(b.loadouts)||!Array.isArray(b.shopping)||!Array.isArray(b.favorites)||!Array.isArray(b.observations))throw Error('Keine gültige Citizen-Buddy-Sicherung.');if(JSON.stringify(b).length>5000000)throw Error('Sicherung zu groß.');if(b.loadouts.some(x=>typeof x.ship!=='string'||typeof x.name!=='string'||!x.slots||typeof x.slots!=='object')||b.shopping.some(x=>typeof x.id!=='string'||!Number.isInteger(x.qty)||x.qty<1||x.qty>999)||b.favorites.some(x=>typeof x!=='string')||b.observations.some(x=>typeof x.item!=='string'||typeof x.location!=='string'||!Number.isInteger(x.attempts)||!Number.isInteger(x.hits)||x.attempts<1||x.hits<0||x.hits>x.attempts))throw Error('Sicherung enthält ungültige Einträge.');
+ const c=b.crafting;if(c!==undefined&&(!c||!Array.isArray(c.tasks)||!c.have||typeof c.have!=='object'||c.tasks.some(t=>typeof t?.id!=='string'||typeof t.recipe!=='string'||typeof t.name!=='string'||!Number.isInteger(t.qty)||t.qty<1||t.qty>999||!Array.isArray(t.materials)||t.materials.some(m=>typeof m?.name!=='string'||typeof m.unit!=='string'||!Number.isFinite(m.quantity)))||Object.values(c.have).some(n=>!Number.isFinite(n)||n<0)))throw Error('Sicherung enthält eine ungültige Materialliste.');
+ return b;}
 return {format,isInternal,migrateEquipment,equipmentTree,activeEquipment,equipmentRows,reconcileEquipment,equipmentStats,mountTypes,compactContract,normalizeCrafting,normalizeResources,resourceBase,recipeMaterials,normalizeMining,refinedFor,sellOffers,refiningComparison,normalize,compatible,flatten,types,fpsCategory,fpsCategories,categoryFor,services,distance,nearest,stats,validateBackup,norm};
 });

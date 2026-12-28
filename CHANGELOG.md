@@ -1,5 +1,13 @@
 # Änderungen
 
+## 0.6.0 (28.12.2026)
+
+- Neue Materialliste im Fabrikator: Rezepte und Ergebnisse aus dem Test-Fabrikator hinzufügen, der Gesamtbedarf wird zusammengezählt und mit deinem Vorrat verrechnet.
+- Beste Orte für die ganze Liste mit möglichst wenigen Stopps, filterbar nach System, Abbauart und Standort.
+- Fundgebiete sind jetzt nach dem geschätzten Materialanteil sortiert.
+- Behoben: Für Ouratite, Silicon und Hephaestanite fehlten die Fundorte.
+- Die Materialliste ist Teil der Sicherung.
+
 ## 0.5.0 (24.12.2026)
 
 - Daten für Star Citizen 5.0. Solange das Star Citizen Wiki eine ältere Spielversion hat, kommen sie aus einer Ausweichquelle.
