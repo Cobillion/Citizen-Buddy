@@ -1,10 +1,12 @@
-const {app,BrowserWindow,ipcMain,dialog,shell,session,screen}=require('electron');
+const {app,BrowserWindow,ipcMain,dialog,shell,session,screen,net}=require('electron');
 const fs=require('node:fs/promises'),path=require('node:path'),zlib=require('node:zlib');const {promisify}=require('node:util');const gzip=promisify(zlib.gzip),gunzip=promisify(zlib.gunzip);const core=require('./core.cjs');
 let win,dataset,views,busy=false;const root=()=>app.getPath('userData');const dataPath=n=>path.join(root(),n);
 const empty=()=>({schema:1,loadouts:[],shopping:[],favorites:[],observations:[],settings:{autoUpdate:true,alwaysOnTop:false}});let state=empty();
 let atomicId=0;async function atomic(p,data){const tmp=p+'.'+(++atomicId)+'.tmp';await fs.mkdir(path.dirname(p),{recursive:true});await fs.writeFile(tmp,data);await fs.rename(tmp,p);}
 async function readJson(p){return JSON.parse(await fs.readFile(p,'utf8'));}
-async function request(url){const res=await fetch(url,{headers:{'User-Agent':'CitizenBuddy/0.4 (unofficial Star Citizen companion)','Accept':'application/json'},signal:AbortSignal.timeout(90000)});if(!res.ok)throw Error(`HTTP ${res.status} bei ${new URL(url).hostname}`);const text=await res.text();if(text.length>200000000)throw Error('Quelldatei zu groß');return JSON.parse(text);}
+// Über Chromium laden: Node lehnt mit seiner eigenen Zertifikatsliste GitHub sonst als abgelaufen ab.
+const download=(url,options)=>net.fetch(url,{...options,cache:'no-store'});
+async function request(url){const res=await download(url,{headers:{'User-Agent':'CitizenBuddy/0.4 (unofficial Star Citizen companion)','Accept':'application/json'},signal:AbortSignal.timeout(90000)});if(!res.ok)throw Error(`HTTP ${res.status} bei ${new URL(url).hostname}`);const text=await res.text();if(text.length>200000000)throw Error('Quelldatei zu groß');return JSON.parse(text);}
 async function uex(name){let err;for(const host of ['api.uexcorp.space','api.uexcorp.uk'])try{const d=await request(`https://${host}/2.0/${name}`);if(d.status!=='ok'||!Array.isArray(d.data)||!d.data.length)throw Error('Ungültige oder leere Antwort: '+name);return d.data;}catch(e){err=e;}throw err;}
 const progress=text=>win&&!win.isDestroyed()&&win.webContents.send('sync-progress',text);
 async function sync(force=false){if(busy)return {ok:false,error:'Eine Aktualisierung läuft bereits.'};busy=true;
@@ -12,7 +14,7 @@ async function sync(force=false){if(busy)return {ok:false,error:'Eine Aktualisie
   progress('Prüfe Datenquellen …');
   let rawCache;{try{rawCache=JSON.parse(await gunzip(await fs.readFile(dataPath('raw.json.gz'))));}catch{try{rawCache=JSON.parse(await gunzip(await fs.readFile(path.join(__dirname,'data/raw.json.gz'))));}catch{rawCache={};}}}
   const source=require('./source.cjs'),next={...rawCache},revision=await source.chooseRevision(request,rawCache.revision);
-  if(next.revision?.sha!==revision.sha||!next.blueprints?.length||!next.contractIndex?.length){Object.assign(next,await source.fetchRevision(revision.sha,progress,fetch,revision.repo));}
+  if(next.revision?.sha!==revision.sha||!next.blueprints?.length||!next.contractIndex?.length){Object.assign(next,await source.fetchRevision(revision.sha,progress,download,revision.repo));}
   next.revision=revision;
   const endpoints=[['vehicles','vehicles'],['stations','space_stations'],['cities','cities'],['outposts','outposts'],['terminals','terminals'],['itemPrices','items_prices_all'],['shipPrices','vehicles_purchases_prices'],['rentalPrices','vehicles_rentals_prices'],['commodities','commodities'],['rawPrices','commodities_raw_prices_all'],['commodityPrices','commodities_prices_all'],['refineryMethods','refineries_methods'],['refineryYields','refineries_yields']];
   for(let n=0;n<endpoints.length;n+=2){progress(`Aktualisiere Händler und Orte (${n+1}/${endpoints.length}) …`);await Promise.all(endpoints.slice(n,n+2).map(async([key,endpoint])=>next[key]=await uex(endpoint)));}

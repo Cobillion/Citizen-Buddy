@@ -6,6 +6,7 @@
 - Beste Orte für die ganze Liste mit möglichst wenigen Stopps, filterbar nach System, Abbauart und Standort.
 - Fundgebiete sind jetzt nach dem geschätzten Materialanteil sortiert.
 - Behoben: Für Ouratite, Silicon und Hephaestanite fehlten die Fundorte.
+- Behoben: Das Laden der Spieldaten konnte mit „certificate has expired“ abbrechen.
 - Die Materialliste ist Teil der Sicherung.
 
 ## 0.5.0 (24.12.2026)
