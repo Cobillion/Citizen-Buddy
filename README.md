@@ -11,6 +11,7 @@ Citizen Buddy is a companion app for Star Citizen on Windows. Plan ship loadouts
 - **Ship configurator:** swap components slot by slot, including turrets, gimbals and missile racks. Shows weapon DPS, shield HP and power, and puts the changed parts on your shopping list.
 - **Item catalog:** more than 16,000 items with stats, filters and known stores. FPS gear has its own page.
 - **Station finder:** set your rough location and the services you need. Matching places are sorted by distance.
+- **Location finder:** more than 2,600 forts, outposts, caves and wrecks in Stanton, Pyro and Nyx, with guns and their range, loot spots, site plans and conditions. Filter by planet or moon, type, loot and guns. On Nyx I a traffic light rates the approach. Map data by [CMDR Quattro](https://quattrobaje3na-png.github.io/Star-Citizen-Location-Finder/).
 - **Fabricator:** crafting recipes with materials and unlock missions. In the test fabricator you set the resource quality and see the resulting stats.
 - **Material list:** add recipes or results from the test fabricator. The list adds up what you need, subtracts what you have and suggests the best places to mine, with as few stops as possible.
 - **Mining and selling:** compare selling raw ore with refining it.
@@ -27,6 +28,10 @@ The material list with the best places for everything on it:
 
 ![Material list with builds and best mining places](docs/images/materials-en.png)
 
+The location finder with guns, loot spots and conditions:
+
+![Location finder with forts in Nyx](docs/images/locations-en.png)
+
 The window also fits narrow portrait screens, from 360 pixels wide:
 
 <img src="docs/images/portrait-en.png" width="300" alt="Home page in portrait format">
@@ -42,7 +47,7 @@ The app is available in German and English. Mining, mission items and parts of o
 
 1. Download the latest `Citizen-Buddy` ZIP from [Releases](https://github.com/Cobillion/Citizen-Buddy/releases/latest) and unpack all of it.
 2. Start `Citizen Buddy.exe`. The app is not signed, so Windows may show a warning about an unknown publisher.
-3. Wait while the first start downloads the game data (see [Data](#data)). After that the app also works offline, without images.
+3. Wait while the first start downloads the game data (see [Data](#data)). After that the app also works offline, without images and without site plans you have not opened yet.
 
 Some tips:
 
@@ -54,17 +59,18 @@ Some tips:
 
 ## Data
 
-The game data is not included, neither here nor in the download, because its sources state no open license. The app loads it from the sources at the first start and stores it on your PC.
+Most game data is not included, neither here nor in the download, because its sources state no open license. The app loads it from the sources at the first start and stores it on your PC. The exception is the list of places for the location finder, which comes with the app. Its site plans are loaded when you open a place.
 
 | Source | Used for |
 | --- | --- |
 | [StarCitizenWiki/scunpacked-data](https://github.com/StarCitizenWiki/scunpacked-data) | Ships, items, recipes |
 | [Azharran/sc-unpacked-data](https://github.com/Azharran/sc-unpacked-data) | The same, while the wiki data is behind the live game version |
 | [UEX](https://uexcorp.space) | Prices, stores, stations |
+| [Star Citizen Location Finder](https://quattrobaje3na-png.github.io/Star-Citizen-Location-Finder/) by CMDR Quattro | Places, guns, loot spots, site plans |
 | [FleetYards.net](https://fleetyards.net) | Ship views and dimensions |
 | [Star Citizen Wiki](https://starcitizen.tools) | Item images, mission notes |
 
-This is community data. Prices, availability and compatibility can differ in the game. DPS and similar totals are nominal values, not a combat simulation.
+This is community data. Prices, availability and compatibility can differ in the game. DPS and similar totals are nominal values, not a combat simulation. Places, gun ranges and the traffic light are calculated from map data and not verified in the game. Loot spots are possible spawns, not guaranteed loot.
 
 ## Run from source
 
@@ -81,6 +87,6 @@ Your profile stays on your PC in `%APPDATA%\citizen-buddy`. The app needs no acc
 
 ## License
 
-The code is under the [MIT license](LICENSE). Game data, images, fonts and mission notes have their own terms, see [NOTICE.md](NOTICE.md).
+The code is under the [MIT license](LICENSE). Game data, place data, images, fonts and mission notes have their own terms, see [NOTICE.md](NOTICE.md).
 
 Unofficial fan project, not affiliated with or endorsed by Cloud Imperium Games or Roberts Space Industries. Star Citizen and its content belong to their respective owners.

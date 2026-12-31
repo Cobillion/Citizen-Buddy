@@ -196,3 +196,14 @@ input:focus,select:focus{border-color:var(--acc)}input[type=checkbox],.sim-slot 
 @media(max-width:430px){.places,.need>button{margin-left:0}.place-kind{width:68px}}
 .chip .count{position:static}
 @media(max-width:480px){.task-row{gap:8px}.task-row .grow{flex:1 1 calc(100% - 60px)}.task-row>input{margin-left:52px}}
+
+/* Location Finder */
+.loc-filter .chips{margin:4px 0}.loc-filter .facets{margin:6px 0 0}
+.loc-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,430px),1fr));gap:10px;margin-bottom:12px}.loc-row{display:flex;align-items:flex-start;gap:12px;margin:0}.loc-row h3{overflow-wrap:anywhere}.loc-row .tagrow{margin:6px 0 0}.loc-row .badge{white-space:normal}
+.loc-side{display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex:none;padding-right:6px}.lights{display:inline-flex;align-items:center;gap:5px;font:600 13px var(--cond);color:var(--soft)}
+.light{display:inline-grid;place-items:center;flex:none;width:20px;height:20px;border-radius:50%;color:#05090e;font:700 13px/1 var(--mono)}.light-g{background:var(--green)}.light-y{background:var(--gold)}.light-r{background:var(--red)}.light-n{background:var(--muted)}
+.loc-line{display:flex;gap:10px;margin:8px 0}.loc-line .light{margin-top:1px}.loc-amp{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:16px;align-items:start}.loc-compass svg{width:100%;height:auto;max-width:260px;margin:auto}.loc-compass text,.loc-plan text{fill:var(--text);stroke:none;font-family:var(--cond)}
+.loc-key{display:flex;flex-wrap:wrap;gap:3px 13px;font-size:12px;color:var(--soft);margin:6px 0}.loc-key i,.tier i{display:inline-block;width:10px;height:10px;margin-right:5px;border-radius:2px}.tier{white-space:nowrap;margin-right:9px}
+.loc-range{font:500 28px/1.1 var(--mono);letter-spacing:-.04em;color:var(--red)}.loc-range.calm{color:var(--soft)}#modal-body h2{margin-top:20px}#modal-body .modal-head h2{margin-top:0}#modal-body table td:last-child{white-space:normal}.table-wrap .loc-loot td:last-child{color:var(--soft)}
+.loc-plan{width:100%;height:auto;max-height:62vh;margin-top:8px;border:1px solid var(--faint);background:#060d14}.loc-plan .wall{fill:rgba(100,212,241,.09);stroke:#2d6578}
+@media(max-width:620px){.loc-amp{grid-template-columns:minmax(0,1fr)}}

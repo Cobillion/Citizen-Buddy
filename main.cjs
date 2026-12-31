@@ -1,6 +1,6 @@
 const {app,BrowserWindow,ipcMain,dialog,shell,session,screen,net}=require('electron');
 const fs=require('node:fs/promises'),path=require('node:path'),zlib=require('node:zlib');const {promisify}=require('node:util');const gzip=promisify(zlib.gzip),gunzip=promisify(zlib.gunzip);const core=require('./core.cjs');
-let win,dataset,views,busy=false;const root=()=>app.getPath('userData');const dataPath=n=>path.join(root(),n);
+let win,dataset,views,places,busy=false;const root=()=>app.getPath('userData');const dataPath=n=>path.join(root(),n);
 const empty=()=>({schema:1,loadouts:[],shopping:[],favorites:[],observations:[],settings:{autoUpdate:true,alwaysOnTop:false}});let state=empty();
 let atomicId=0;async function atomic(p,data){const tmp=p+'.'+(++atomicId)+'.tmp';await fs.mkdir(path.dirname(p),{recursive:true});await fs.writeFile(tmp,data);await fs.rename(tmp,p);}
 async function readJson(p){return JSON.parse(await fs.readFile(p,'utf8'));}
@@ -59,11 +59,18 @@ async function start(){
  win=new BrowserWindow({width:1180,height:860,...await savedBounds(),minWidth:360,minHeight:300,backgroundColor:'#05090e',title:'Citizen Buddy',icon:path.join(__dirname,'ui/icon.png'),autoHideMenuBar:true,titleBarStyle:'hidden',titleBarOverlay:{color:'#080f16',symbolColor:'#8fa9b8',height:43},webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true}});
  win.setAlwaysOnTop(!!state.settings?.alwaysOnTop);win.webContents.setWindowOpenHandler(()=>({action:'deny'}));win.webContents.on('will-navigate',e=>e.preventDefault());
  let boundsTimer;const keep=()=>{clearTimeout(boundsTimer);boundsTimer=setTimeout(()=>{if(!win.isDestroyed()&&!win.isMinimized()&&!win.isMaximized())atomic(dataPath('window.json'),JSON.stringify(win.getBounds())).catch(()=>{});},800);};win.on('resize',keep);win.on('move',keep);
- ipcMain.handle('bootstrap',async()=>{await ready;return {data:dataset,state,views};});ipcMain.handle('sync',()=>sync(true));
+ ipcMain.handle('bootstrap',async()=>{await ready;places??=await readJson(path.join(__dirname,'data/places.json')).catch(()=>null);return {data:dataset,state,views,places};});
+ // Lageplan eines Ortes: aus dem Paket, falls er dort liegt, sonst von der Karte von CMDR Quattro
+ ipcMain.handle('place-plan',async(_e,id)=>{
+  const [key,h]=String(id).split('/');if(!/^[a-z0-9-]{1,40}$/.test(key))throw Error('Unbekannter Ort');
+  try{const all=JSON.parse(await gunzip(await fs.readFile(path.join(__dirname,'data/place-plans',key+'.json.gz')))),plan=all.shapes[all.at[h]];if(plan)return plan;}catch{ /* nicht im Paket */ }
+  return require('./places.cjs').fetchPlan(id,dataPath('place-plans'),request);
+ });
+ ipcMain.handle('sync',()=>sync(true));
  let saving=Promise.resolve();ipcMain.handle('save-state',(_e,next)=>{core.validateBackup(next);state=next;win.setAlwaysOnTop(!!state.settings?.alwaysOnTop);saving=saving.catch(()=>{}).then(()=>atomic(dataPath('profile.json'),JSON.stringify(next)));return saving.then(()=>true);});
  ipcMain.handle('export-state',async()=>{const {canceled,filePath}=await dialog.showSaveDialog(win,{defaultPath:'Citizen-Buddy-Backup.json',filters:[{name:'JSON',extensions:['json']}]});if(canceled)return false;await fs.writeFile(filePath,JSON.stringify(state,null,2));return true;});
  ipcMain.handle('import-state',async()=>{const {canceled,filePaths}=await dialog.showOpenDialog(win,{filters:[{name:'Citizen Buddy Backup',extensions:['json']}],properties:['openFile']});if(canceled)return null;if((await fs.stat(filePaths[0])).size>5000000)throw Error('Sicherung zu groß');const next=core.validateBackup(await readJson(filePaths[0]));const answer=await dialog.showMessageBox(win,{type:'question',buttons:['Abbrechen','Sicherung übernehmen'],defaultId:0,cancelId:0,message:'Gespeicherte Loadouts, Favoriten, Einkaufsliste und Beobachtungen durch diese Sicherung ersetzen?'});if(answer.response!==1)return null;await atomic(dataPath('profile.json'),JSON.stringify(next));state=next;win.setAlwaysOnTop(!!state.settings?.alwaysOnTop);return state;});
- ipcMain.handle('external',(_e,url)=>{const u=new URL(url);if(u.protocol!=='https:'||!['www.erkul.games','erkul.games','uexcorp.space','github.com','starcitizen.tools'].includes(u.hostname))throw Error('Link nicht freigegeben');return shell.openExternal(u.href);});
+ ipcMain.handle('external',(_e,url)=>{const u=new URL(url);if(u.protocol!=='https:'||!['www.erkul.games','erkul.games','uexcorp.space','github.com','starcitizen.tools','quattrobaje3na-png.github.io'].includes(u.hostname))throw Error('Link nicht freigegeben');return shell.openExternal(u.href);});
  await win.loadFile(path.join(__dirname,'ui/index.html'));
 }
 // Zwei laufende Kopien würden sich gegenseitig die gespeicherten Daten überschreiben.

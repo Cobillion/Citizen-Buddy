@@ -1,5 +1,13 @@
 # Änderungen
 
+## 0.7.0 (31.12.2026)
+
+- Neue Seite „Orte“ mit dem Location Finder: 2.637 Orte in Stanton, Pyro und Nyx, filterbar nach System, Planet oder Mond, Art, Lootspots und Geschützen.
+- Details je Ort: Geschütze mit Reichweite, Lootspots, Lageplan, Gelände, Temperatur, Fraktion und Anreise.
+- Anflug-Ampel für 196 Orte auf Nyx I, an denen Geschütze auf dich schießen können.
+- Vom Stationsfinder geht es direkt zum passenden Ort und zurück.
+- Ortsdaten und Lagepläne stammen aus dem Star Citizen Location Finder von CMDR Quattro. Ein Lageplan wird beim ersten Öffnen eines Ortes geladen.
+
 ## 0.6.0 (28.12.2026)
 
 - Neue Materialliste im Fabrikator: Rezepte und Ergebnisse aus dem Test-Fabrikator hinzufügen, der Gesamtbedarf wird zusammengezählt und mit deinem Vorrat verrechnet.

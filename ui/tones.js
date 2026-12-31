@@ -1,6 +1,6 @@
 'use strict';
 // Farbfamilien: Jeder Bereich, jede Kategorie und jede Art von Kennwert hat eine feste Farbe (Farben in style.css).
-const pageTones={home:'cyan',hangar:'blue',fps:'red',catalog:'teal',mining:'gold',fabricator:'amber',missions:'violet',stations:'green',saved:'blue',shopping:'amber',settings:'cyan'};
+const pageTones={home:'cyan',hangar:'blue',fps:'red',catalog:'teal',mining:'gold',fabricator:'amber',missions:'violet',stations:'green',locations:'cyan',saved:'blue',shopping:'amber',settings:'cyan'};
 const serviceTones={refinery:'gold',weapons:'red',components:'blue',medical:'green',repair:'amber',refuel:'violet',cargo:'teal',ships:'cyan',rental:'cyan',shops:'teal'};
 const categoryTones=Object.fromEntries(Object.entries({
  red:['Schiffswaffen','Handwaffen','Raketen','Raketenaufhängungen','Bomben & Minen','Granaten & Signalmittel','Munition & Magazine','Türme & Aufhängungen','Waffenaufhängungen','EMP & Quantum-Sperre'],
